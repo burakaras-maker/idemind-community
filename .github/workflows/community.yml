@@ -1,0 +1,30 @@
+# SPDX-License-Identifier: MPL-2.0
+# This Source Code Form is subject to the terms of the Mozilla Public
+# License, v. 2.0. If a copy of the MPL was not distributed with this
+# file, You can obtain one at https://mozilla.org/MPL/2.0/.
+name: Community checks
+on:
+  push:
+    branches: [main]
+permissions:
+  contents: read
+jobs:
+  docker:
+    name: Linux and Docker Compose
+    runs-on: ubuntu-24.04
+    timeout-minutes: 8
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: Validate the local and web profiles
+        run: docker compose --profile web config --quiet
+      - name: Build the Python 3.12 image
+        run: docker compose build local
+      - name: Start the local edition with a new volume
+        run: |
+          docker compose run --rm -T local call list_brands --local-user personal | python3 -c 'import json,sys; assert json.load(sys.stdin) == {"ok":True,"data":[]}'
+          docker compose run --rm -T --entrypoint python local -c 'from pathlib import Path; import os; assert os.getuid()==10001 and Path("/data/brain.db").is_file()'
+      - name: Run offline acceptance tests without network access
+        run: |
+          docker compose run --rm -T -v "$PWD/test_community.py:/app/test_community.py:ro" --entrypoint python local test_community.py
