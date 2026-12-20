@@ -1,0 +1,40 @@
+# SPDX-License-Identifier: MPL-2.0
+# This Source Code Form is subject to the terms of the Mozilla Public
+# License, v. 2.0. If a copy of the MPL was not distributed with this
+# file, You can obtain one at https://mozilla.org/MPL/2.0/.
+name: idemind
+x-service: &common
+  build: .
+  read_only: true
+  cap_drop: [ALL]
+  security_opt: ["no-new-privileges:true"]
+  tmpfs: ["/tmp:rw,nosuid,size=64m"]
+  volumes: ["memory:/data"]
+  mem_limit: 512m
+  pids_limit: 100
+services:
+  local:
+    <<: *common
+    network_mode: none
+    stdin_open: true
+  web:
+    volumes: ["studio:/data"]
+    <<: *common
+    profiles: [web]
+    ports: ["127.0.0.1:8780:8780"]
+    command: ["serve","--transport","streamable-http","--host","0.0.0.0"]
+    environment:
+      DESIGNER_OAUTH_ISSUER: ${DESIGNER_OAUTH_ISSUER:-}
+      DESIGNER_JWKS_URL: ${DESIGNER_JWKS_URL:-}
+      DESIGNER_RESOURCE_URL: ${DESIGNER_RESOURCE_URL:-}
+      DESIGNER_WEB_ORIGIN: ${DESIGNER_WEB_ORIGIN:-}
+      DESIGNER_WEB_CLIENT_ID: ${DESIGNER_WEB_CLIENT_ID:-}
+      DESIGNER_SECRET_FILE: /run/secrets/client
+      DESIGNER_LOGIN_RATE_MODE: global
+    secrets: [client]
+secrets:
+  client:
+    file: ./private/web-client-secret
+volumes:
+  memory: {}
+  studio: {}

@@ -1,0 +1,63 @@
+<!-- SPDX-License-Identifier: MPL-2.0
+This Source Code Form is subject to the terms of the Mozilla Public
+License, v. 2.0. If a copy of the MPL was not distributed with this
+file, You can obtain one at https://mozilla.org/MPL/2.0/. -->
+<!doctype html>
+<html lang="tr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Idemind · Tasarım</title><style>__PANEL_CSS__</style></head>
+<body data-mode="inline" data-panel-version="4" data-delivery-contract="2">
+<main id="panel" aria-busy="true">
+  <header><div class="identity"><span class="brand-mark" aria-hidden="true">i.</span><div><span class="eyebrow">IDEMIND</span><h1 id="project-title">Tasarım</h1><p id="work-summary" class="work-summary">Aynı sohbetten devam et.</p></div></div><button id="expand" hidden>Panelde aç <span aria-hidden="true">↗</span></button></header>
+  <p id="status" role="status" aria-live="polite">Tasarım bağlantısı hazırlanıyor…</p>
+  <section id="empty" hidden aria-labelledby="empty-title"><span class="eyebrow">GÜNCEL ÇALIŞMA</span><h2 id="empty-title">Tasarım aynı sohbetten sürer.</h2><p id="empty-detail">Gerçek çıktı hazır olduğunda önizlemesi bu işe bağlanır.</p><p id="empty-artifact" class="hint" hidden></p><details id="file-fallback"><summary>Hazırlanmış bir önizlemeyi elle aç</summary><p class="hint">Bu, hazır Idemind önizlemesi için isteğe bağlı kurtarma yoludur. Tasarımını yüklemen gerekmez.</p><label class="file-button">Önizleme paketi seç<input id="bundle-file" type="file" accept=".idemind,application/json"></label></details></section>
+  <section id="artwork" hidden>
+    <div id="alternatives" class="alternatives" hidden aria-label="Hazırlanmış alternatifler"></div>
+    <div class="art-toolbar"><span id="version-label" class="sr-only"></span><div id="versions" role="group" aria-label="Tasarım sürümü"></div><label class="compare-trigger details"><input id="compare-toggle" type="checkbox"><span>Karşılaştır</span></label></div>
+    <nav id="page-navigation" class="page-navigation" hidden aria-label="Belge sayfaları"><button id="page-prev" aria-label="Önceki sayfa">←</button><label><span id="page-unit">Sayfa</span> <select id="page-picker" aria-label="Sayfaya git"></select></label><span id="page-count"></span><button id="page-next" aria-label="Sonraki sayfa">→</button></nav>
+    <div class="preview-toolbar"><label>Önizleme boyutu<select id="preview-zoom" aria-label="Önizleme yakınlaştırma"><option value="fit">Tamamı</option><option value="1">%100</option><option value="2">%200</option></select></label><span class="hint">Yakınlaştırma yalnız mevcut önizlemenin ayrıntısını büyütür.</span></div>
+    <div id="stage-scroll" class="stage-scroll" tabindex="0" role="region" aria-label="Tasarım önizlemesi; yakınlaştırınca ok tuşlarıyla gezin"><div id="stage" class="stage"><img id="main-image" alt=""><div id="comparison" hidden><img id="compare-image" alt=""></div></div></div>
+    <div id="comparison-controls" class="details comparison-controls" hidden><label id="compare-version-label" hidden>Karşı sürüm<select id="compare-version" aria-label="Karşılaştırılacak sürüm"></select></label><label>Görünüm<select id="compare-mode"><option value="overlay">Üst üste</option><option value="side_by_side">Yan yana</option></select></label><label id="compare-page-label" hidden>Karşı sayfa<select id="compare-page" aria-label="Karşı sürümün sayfası"></select></label><label id="compare-linked-label" hidden><input id="compare-linked" type="checkbox" checked>Birlikte gezin</label><label id="slider-label" hidden>Karşılaştırma konumu<input id="compare-slider" type="range" min="0" max="100" value="50"></label></div>
+    <p id="revision-context-status" class="hint" role="status" aria-live="polite"></p>
+    <p id="compare-page-status" class="hint" role="status"></p>
+    <p id="selection-status" class="hint details"></p>
+    <div id="work-readiness" class="work-readiness" hidden><p id="master-status"></p><p id="readiness-status" role="status"></p><details id="readiness-details"><summary>Teslim kontrolü</summary><div id="readiness-steps"></div></details></div>
+    <p class="hint original-access">Özgün ve düzenlenebilir dosya bağlantıları aynı sohbette bulunur. <a id="original-link" hidden target="_blank" rel="noopener noreferrer">Özgün dosyayı aç ↗</a></p>
+    <section class="details note-section" aria-labelledby="note-heading"><div class="section-heading"><h2 id="note-heading">Yorum ekle</h2><span id="note-version" class="muted"></span></div>
+      <label class="sr-only" for="note">Seçili sürüme revizyon notu</label><textarea id="note" rows="3" placeholder="Neyi koruyalım, neyi değiştirelim?"></textarea>
+      <div class="note-footer"><span id="count" class="hint">0 / 2000</span><div class="note-actions"><button id="cancel-draft" disabled>Taslağı iptal et</button><button id="save" disabled>Notu kaydet</button><button id="request-revision" class="primary" disabled>Bu istekle sohbette devam et</button></div></div>
+      <p id="save-status" role="status" aria-live="polite"></p>
+      <p id="revision-status" role="status" aria-live="polite"></p><p id="draft-status" class="hint"></p>
+      <details id="revision-copy" hidden><summary>İsteği aynı sohbete kopyala</summary><textarea id="revision-copy-text" readonly rows="5" aria-label="Sohbete kopyalanacak revizyon isteği"></textarea><button id="copy-revision">İsteği kopyala</button></details>
+    </section>
+    <section class="details note-history" aria-labelledby="history-heading"><h2 id="history-heading">Bu sürümün yorumları</h2><div id="history"></div><button id="more-notes" hidden>Diğer yorumları göster</button><p id="history-coverage" class="hint"></p></section>
+  </section>
+  <details id="work-details" class="work-details details"><summary>Proje bağlamı ve hafıza</summary>
+  <section id="job-context" class="job-context" hidden aria-label="Güncel iş bağlamı">
+    <div class="section-heading"><h2>Şu anki iş</h2><button id="refresh-context">Yenile</button></div>
+    <div id="context-summary"></div><div id="workflow-summary"></div>
+    <p id="reference-status" class="hint"></p>
+  </section>
+  <nav class="view-tabs" aria-label="Panel görünümü"><button id="work-tab" aria-pressed="true">Tasarım</button><button id="brain-tab" aria-pressed="false">Hafıza haritası</button></nav>
+  <details id="setup-view" class="setup-view">
+    <summary>Çalışma alanını seç · isteğe bağlı</summary>
+    <p class="hint">Bu iş için uygulamalarını ve kaynak türünü seç. Aynı sohbetten devam et.</p>
+    <div id="app-choices" class="app-choices"></div>
+    <label class="summary-copy">“Other application or workflow” seçiliyse uygulama adı (isteğe bağlı)<input id="other-app-name" type="text" disabled maxlength="80" autocomplete="off" placeholder="Yalnız ad; hesap veya bağlantı bilgisi değil"></label>
+    <div class="scope-controls"><label><span id="source-choice-label">Kaynak türü</span><select aria-labelledby="source-choice-label" id="source-choice"><option value="none">Şimdilik seçme</option><option value="local_file">Yerel dosya</option><option value="drive_file">Drive dosyası</option><option value="mail">Seçili e-posta</option><option value="other">Diğer seçili kaynak</option></select></label><label><span id="workflow-choice-label">Çalışma şekli</span><select aria-labelledby="workflow-choice-label" id="workflow-choice"><option value="on_demand">İstediğimde kontrol et</option><option value="review_selected_changes">Seçili değişiklikleri incele</option></select></label></div>
+    <p id="setup-status" class="hint" role="status">Seçimler taslaktır. Bağlantı veya sürekli izleme etkinleştirilmez.</p>
+    <button id="continue-workflow">Bu sohbette devam et</button>
+    <label class="summary-copy">Seçim özeti<textarea id="workflow-summary-copy" readonly rows="5"></textarea></label>
+    <div id="selected-sources"></div>
+  </details>
+  <section id="brain-view" hidden>
+    <div class="brain-heading"><div><span class="eyebrow">KAYNAKLI HAFIZA</span><h2>İşlerin nasıl bağlanıyor?</h2><p class="hint">Her bağlantı gerçek bir kayda dayanır. Kanıtını açıp incele.</p></div><span id="graph-count" class="badge"></span></div>
+    <div class="scope-controls"><label><span id="brand-picker-label">Marka</span><select aria-labelledby="brand-picker-label" id="brand-picker"><option value="">Marka seç</option></select></label><label><span id="project-picker-label">Proje</span><select aria-labelledby="project-picker-label" id="project-picker"><option value="">Proje seç</option></select></label><button id="more-brands" hidden>Diğer markalar</button><button id="more-projects" hidden>Diğer projeler</button></div>
+    <details class="brand-navigation"><summary>Diğer markalara geç · hesap gezinmesi</summary><div id="brand-navigation"></div></details>
+    <p id="brain-status" class="hint" role="status" aria-live="polite"></p>
+    <label class="record-search">Kayıt ara<input id="record-search" type="search" maxlength="200" placeholder="Bu kapsamda ara"></label><div class="brain-layout"><div><div id="graph" class="graph"></div><div id="graph-legend" class="graph-legend"></div><div id="graph-records" class="graph-records" aria-label="Hafıza kayıtları"></div></div><aside id="record-detail" class="record-detail"><span class="eyebrow">KAYIT AYRINTISI</span><h3>Bir noktaya dokun.</h3><p class="hint">Kapsamını, kanıtını ve güncel durumunu incele. Düzeltmek için kayıt kimliğini aynı sohbette belirt.</p></aside></div>
+  </section>
+  </details>
+  <footer class="details">Tasarım üzerine konuşmaya aynı sohbetten devam et.</footer>
+<details id="panel-diagnostics" class="details" data-runtime="__PANEL_RUNTIME__"><summary>Teknik bağlantı ayrıntıları</summary><p class="hint">Yalnız sürüm, bağlantı aşaması ve hata sınıfı; tasarım içeriği içermez.</p><pre id="panel-diagnostic-status"></pre></details>
+</main>
+<script>__PANEL_CORE__</script><script>__PANEL_BRAIN__</script><script>__PANEL_SETUP__</script><script>__PANEL_APP__</script></body></html>

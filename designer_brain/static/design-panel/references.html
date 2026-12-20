@@ -1,0 +1,347 @@
+<!-- SPDX-License-Identifier: MPL-2.0
+This Source Code Form is subject to the terms of the Mozilla Public
+License, v. 2.0. If a copy of the MPL was not distributed with this
+file, You can obtain one at https://mozilla.org/MPL/2.0/. -->
+<!doctype html>
+<html lang="tr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Idemind · Referanslar</title>
+<style>
+:root{color-scheme:light dark;--bg:#fff;--ink:#181818;--dim:#626262;--line:#e1e1df;--soft:#f4f4f2;--accent:#116354}
+@media(prefers-color-scheme:dark){:root{--bg:#212121;--ink:#f5f5f5;--dim:#bbb;--line:#464646;--soft:#303030;--accent:#86ddc2}}
+:root[data-theme=dark]{--bg:#212121;--ink:#f5f5f5;--dim:#bbb;--line:#464646;--soft:#303030;--accent:#86ddc2}
+:root[data-theme=light]{--bg:#fff;--ink:#181818;--dim:#626262;--line:#e1e1df;--soft:#f4f4f2;--accent:#116354}
+*{box-sizing:border-box}body{margin:0;color:var(--ink);background:var(--bg);font:14px/1.4 -apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif}
+main{padding:16px;max-width:920px;margin:auto}button,select{display:inline-flex;gap:6px;align-items:center;justify-content:center;border:1px solid var(--line);background:var(--bg);color:inherit;border-radius:22px;font:inherit;font-weight:530;padding:8px 13px;cursor:pointer;min-height:37px;touch-action:manipulation}
+button:hover,select:hover{background:var(--soft)}button:disabled{cursor:default;opacity:.56}button:focus-visible,a:focus-visible,select:focus-visible{outline:3px solid #459dff;outline-offset:2px}
+[hidden]{display:none!important}a{color:inherit;text-decoration:underline;text-decoration-color:var(--dim);text-underline-offset:2px}a:hover{color:var(--accent)}
+svg{width:17px;height:17px;flex:none;stroke:currentColor;fill:none;stroke-linecap:round;stroke-linejoin:round;stroke-width:1.7}
+header,.row,.actions,.meta{display:flex;align-items:center;gap:8px;flex-wrap:wrap}header{justify-content:space-between;gap:10px;margin-bottom:12px}h1{font-weight:615;font-size:17px;letter-spacing:-.35px;margin:0}
+.sub,small,.meta,footer,#status{color:var(--dim);font-size:12px}.sub{margin-top:3px;overflow-wrap:anywhere}.left{min-width:0;flex:1}
+#cards{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:11px;align-items:start}
+article{position:relative;min-width:0}.photo{display:block;width:100%;border:0;background:var(--soft);padding:0;overflow:hidden;border-radius:13px;position:relative;aspect-ratio:1/1.36}
+.photo img{display:block;width:100%;height:100%;object-fit:contain;transition:transform .24s}.photo:hover{box-shadow:0 0 0 2px var(--line)}
+.photo[aria-pressed=true]{outline:2px solid var(--accent);outline-offset:2px}
+.badge,.square{position:absolute;display:flex;align-items:center;justify-content:center;background:#161616aa;color:white;backdrop-filter:blur(10px);border:none}
+.badge{left:8px;top:8px;width:26px;height:26px;border-radius:50%;font-size:12px;font-variant-numeric:tabular-nums}
+.photo[aria-pressed=true] .badge,.square[aria-pressed=true]{background:#fff;color:#161616}
+.square{width:33px;height:33px;min-height:0;right:7px;top:7px;padding:0;border-radius:50%}.square:hover{color:white;background:#181818}.zoom{top:auto;bottom:7px}.tools{position:relative}
+
+.actions{border-top:1px solid var(--line);padding-top:13px;margin-top:14px;justify-content:flex-end}.primary,.primary:hover{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.flat{border-color:transparent;margin-right:auto;padding-inline:6px}.small{font-size:13px}.spin svg{animation:spin 1s linear infinite}@keyframes spin{to{transform:rotate(360deg)}}
+#status:not(:empty){padding-top:10px;color:var(--accent)}#manual{width:100%;font:inherit;color:inherit;background:var(--soft);padding:8px;border:1px solid var(--line);border-radius:6px}footer{margin-top:12px;font-size:11px;line-height:1.45}#detail{position:relative}#detail img{display:block;background:var(--soft);object-fit:contain;border-radius:12px;width:100%;height:clamp(205px,48vw,370px)}#detail p{overflow-wrap:anywhere;margin:7px 0 0}#detail button{margin-top:9px}
+@media(max-width:560px){main{padding:12px}h1{font-size:16px}#cards{display:flex;overflow:auto;scroll-snap-type:x mandatory;scrollbar-width:thin;scroll-padding-inline:4px;margin:0 -5px;padding:5px;gap:10px}article{flex:0 0 58%;scroll-snap-align:start}.photo{aspect-ratio:1/1.32}.actions{gap:6px}button,select{font-size:13px;padding:8px 10px}.flat{margin-right:0}#new{font-size:12px}.actions>*{flex-grow:1}}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+.edit{margin-top:12px;background:var(--soft);padding:12px;border-radius:15px}
+.edit textarea{width:100%;resize:vertical;font:inherit;color:inherit;background:var(--bg);border:1px solid var(--line);min-height:64px;border-radius:10px;padding:10px 12px;margin-bottom:8px}
+.edit label{font-size:13px;display:block;font-weight:590;margin:0 0 6px}
+.edit .row{justify-content:flex-end}#options{margin-top:12px;display:flex;gap:7px;align-items:center;flex-wrap:wrap}
+#options button, #options a{font-size:13px}#options a{margin-left:auto}
+.launch{display:block;border-radius:14px;padding:14px 16px;background:var(--soft)}.launch a{font-size:15px;font-weight:600;display:inline-flex;align-items:center;gap:7px;padding:6px 0;margin-top:6px}.launch p{margin:0;padding:0}
+.headline{display:flex;align-items:center;gap:9px}
+#detail .row{margin-top:6px;justify-content:space-between}#detail img{height:clamp(245px,52vw,395px)}.badge{font-weight:650;font-size:13px}
+#actions{margin-top:12px;padding-top:10px}.flat{padding-inline:3px}.sub{margin-top:1px}#app{padding-bottom:14px}
+@media(max-width:560px){#options a{margin-left:2px}#options button{flex:1}.left{flex:1 0 45%}#options{gap:5px}header{gap:6px}}
+#direct:not([hidden]){display:flex;gap:8px;flex-wrap:wrap;align-items:center;padding-top:10px;color:var(--dim);font-size:12px}#direct a{padding:3px}
+</style></head>
+<body><main id="app" aria-busy="true">
+<header><div class="left"><div class="headline"><h1 id="heading">Referanslar</h1></div><div class="sub" id="hint">Kart hazırlanıyor…</div></div>
+<div class="row"><button id="back" hidden></button><button id="new" hidden></button></div></header>
+<div id="launch" class="launch" hidden></div><div id="cards"></div><div id="detail" hidden></div>
+<div id="direct" hidden></div><div id="options"></div>
+<div class="edit" id="edit" hidden><label for="field" id="label"></label><textarea id="field" maxlength="650" rows="2"></textarea><div class="row"><button id="cancel"></button><button class="primary" id="submit"></button></div></div>
+<div class="actions" id="actions" hidden></div>
+<div role="status" aria-live="polite" id="status"></div>
+<textarea id="manual" readonly hidden rows="4"></textarea>
+</main>
+<script>
+'use strict';
+const $=id=>document.getElementById(id), root=document.documentElement;
+const paths={pin:'M15 3l6 6-3 1-4 5v4l-9-9h4l5-4zM10 14l-7 7',zoom:'M21 9V3h-6m6 0-7 7M3 15v6h6m-6 0 7-7',check:'M5 12l4 4 10-10',back:'M14 5l-7 7 7 7',refresh:'M20 10a8 8 0 1 0-1 7M20 4v6h-6',next:'M5 12h14m-6-6 6 6-6 6'};
+function el(tag,cls='',text=''){const n=document.createElement(tag);n.className=cls;n.textContent=text;return n}
+function icon(key){const svg=document.createElementNS('http://www.w3.org/2000/svg','svg');svg.setAttribute('viewBox','0 0 24 24');svg.setAttribute('aria-hidden','true');const p=document.createElementNS(svg.namespaceURI,'path');p.setAttribute('d',paths[key]);svg.append(p);return svg}
+let pool=[],view=null,editor='',initSeen=[],ctx=Promise.resolve();let locale='tr',pages=[],pos=-1,pinned=null,selected=null,detail=null,focus=0,busy=false,sent=false,origin='',initialized=false,caps={},dead=false,seq=0;
+const tr=(a,b)=>locale==='tr'?a:b, rpcQueue=new Map(),session=crypto.getRandomValues(new Uint32Array(2)).join('-');
+function post(msg){parent.postMessage({jsonrpc:'2.0',...msg},origin&&origin!=='null'?origin:'*')}
+function rpc(method,params,ms=12000){return new Promise((resolve,reject)=>{
+ const id=session+'-'+(++seq),timer=setTimeout(()=>{rpcQueue.delete(id);reject(Error('timeout'))},ms);
+ rpcQueue.set(id,{resolve,reject,timer,method});post({id,method,params})
+})}
+function resize(){if(initialized&&!dead)post({method:'ui/notifications/size-changed',params:{height:Math.ceil($('app').getBoundingClientRect().height)}})}
+new ResizeObserver(resize).observe($('app'));
+function link(text,url,cls=''){const a=el('a',cls,text);a.title=text;if(!/^https:\/\/www\.pinterest\.com\/(pin\/\d+\/|search\/pins\/\?q=)/.test(url))return a;
+ a.href=url;a.target='_blank';a.rel='noopener noreferrer';a.onclick=e=>{
+ if(initialized&&caps.openLinks){e.preventDefault();rpc('ui/open-link',{url}).then(r=>{if(r?.isError)throw Error()}).catch(()=>{a.onclick=null;$('status').textContent=tr('Bağlantı açılamadı. Yeniden deneyebilirsin.','Could not open the link. Try again.')})}
+ else if(window.openai?.openExternal){e.preventDefault();window.openai.openExternal({href:url})}
+ };return a}
+function manual(value){$('manual').value=value;$('manual').hidden=false;$('manual').select();$('status').textContent=tr('Otomatik iletim doğrulanamadı. Gerekirse aşağıdaki metni kopyala.','Could not confirm the handoff. Copy the text below if needed.')}
+function btn(text,cls,fn,key){const b=el('button',cls,text);if(key)b.prepend(icon(key));b.title=text;b.setAttribute('aria-label',text);b.disabled=busy||sent;b.onclick=fn;return b}
+function picture(x){const im=el('img');im.alt=tr('Tasarım referansı','Design reference')+' '+x.source_url.split('/')[4];im.src='data:image/jpeg;base64,'+x.data;return im}
+const current=()=>pages[pos],items=()=>current()?.items||[],is=(x,y)=>!!x&&x.reference_id===y?.reference_id;
+const names=()=>({poster:tr('Afiş','Poster'),graphic:tr('Grafik tasarım','Graphic design'),identity:tr('Kimlik','Identity'),editorial:tr('Editoryal','Editorial'),packaging:tr('Ambalaj','Packaging'),photo:tr('Fotoğraf','Photography')});
+const seenIds=()=>[...new Set([...initSeen,...pages.flatMap(p=>p.items.map(x=>x.source_url.split('/')[4]))])].slice(-60);
+function sync(){
+ if(!initialized||!caps.updateModelContext||!view)return;
+ const data={kind:view.kind,intent:view.intent||'browse',query:view.query,round:pos+1,seen_pin_ids:seenIds(),keep_pin:pinned?.source_url||'',visible_references:items().map(({reference_id,source_url})=>({reference_id,source_url}))};
+ ctx=ctx.catch(()=>{}).then(()=>rpc('ui/update-model-context',{content:[{type:'text',text:JSON.stringify(data)}]},4000));ctx.catch(()=>{})
+}
+function card(x,i){
+ const chosen=is(x,selected),fixed=is(x,pinned),article=el('article'),tools=el('div','tools');
+ const choose=btn(tr('Seç','Choose')+' '+(i+1),'photo',()=>{selected=chosen?null:x;focus=0;$('status').textContent='';$('manual').hidden=true;render(i)});
+ choose.textContent='';choose.setAttribute('aria-pressed',chosen);const badge=el('span','badge',String(i+1));
+ if(chosen)badge.replaceChildren(icon('check'));choose.append(picture(x),badge);
+ const pin=btn(fixed?tr('Sabitlemeyi kaldır','Unpin'):tr('Yenilerken bunu koru','Keep this on refresh'),'square',()=>{pinned=fixed?null:x;render(i);sync()});
+ pin.setAttribute('aria-pressed',fixed);pin.replaceChildren(icon('pin'));
+ const zoom=btn(tr('Tam görseli incele','See full image'),'square zoom',()=>{detail=x;render();$('back').focus()});zoom.replaceChildren(icon('zoom'));
+ tools.append(choose,pin,zoom);article.append(tools);return article
+}
+function edit(which){
+ if(busy||sent)return;
+ editor=which;$('edit').hidden=!editor;$('field').value='';$('status').textContent='';$('manual').hidden=true;
+ if(!editor){render();return}
+ $('label').textContent=tr('Referans bağlantısı ekle','Add a reference link');
+ $('field').placeholder=tr('Görselin kaynak bağlantısını buraya yapıştır.','Paste the link to the original design.');
+ $('submit').textContent=tr('Referansları göster','Show references');
+ $('cancel').textContent=tr('Vazgeç','Cancel');render();$('field').focus()
+}
+function render(restore){
+ const cards=$('cards'),panel=$('detail'),actions=$('actions'),next=$('new'),back=$('back'),opts=$('options'),launch=$('launch'),list=items(),empty=!list.length;
+ root.lang=locale;$('app').setAttribute('aria-busy',busy);
+ $('heading').textContent=detail?tr('Referansı incele','Inspect reference'):tr('Referanslar · ','References · ')+(names()[view.kind]||names().graphic);
+ $('hint').textContent=empty?'':(tr('Tur ','Round ')+(pos+1)+' · '+(pinned?tr('Bir görsel sabit','One image pinned'):tr('Bir görsel seç','Select an image')));
+ back.hidden=!!editor||(!detail&&pos<1);back.replaceChildren(icon('back'));back.title=tr('Geri','Back');back.setAttribute('aria-label',back.title);
+ back.disabled=busy||sent;back.onclick=()=>{if(detail)detail=null;else{pos--;selected=pinned=null;sync()}render()};
+ const forward=pos+1<pages.length;
+ next.hidden=!!detail||empty||!!editor||view.mode==='auto';next.disabled=busy||sent;
+ next.replaceChildren(icon(forward?'next':'refresh'), forward?tr('İleri','Next'):pool.length?tr('Yeni öneriler','New options'):tr('Yeni tur ara','Find more'));
+ next.onclick=refresh;cards.hidden=empty||!!detail;panel.hidden=!detail;opts.hidden=!!detail||!!editor;actions.hidden=!!detail||!!editor||(!empty&&view.mode==='auto');
+ actions.replaceChildren();opts.replaceChildren();launch.hidden=!empty||!!editor;
+ const links=view.unverified_links||[];$('direct').hidden=!links.length||!!detail||!!editor;
+ $('direct').replaceChildren();
+ if(links.length){$('direct').append(tr('Önizlemesi açılamayanlar','Preview unavailable'));links.forEach((url,i)=>$('direct').append(link(tr('Kaynak ','Source ')+(i+1)+' ↗',url)))}
+ if(empty){
+  const note=view.status==='pins_unavailable'?tr('Bu görseller açılamadı. Başka bağlantılar deneyebilirsin.','Could not load these references. Try other links.'):tr('Bu turda görsel bulunamadı. Aramayı açabilir veya bir referans ekleyebilirsin.','No designs were found this round. Open the search or add a reference.');
+  launch.replaceChildren(el('p','',note),link(tr('Aramayı aç ↗','Open search ↗'),view.search_url))
+ }
+ if(detail){
+  panel.replaceChildren(picture(detail));const row=el('div','row');
+  row.append(link(tr('Kaynağı aç ↗','Open source ↗'),detail.source_url),btn(tr('Bu görseli seç','Choose this image'),'primary',()=>{selected=detail;focus=0;detail=null;$('status').textContent='';render(list.indexOf(selected))}));panel.append(row)
+ }else{
+  panel.replaceChildren();const scroll=cards.scrollLeft;cards.replaceChildren(...list.map(card));if(restore!==undefined){cards.scrollLeft=scroll;cards.children[restore]?.querySelector('.photo')?.focus({preventScroll:true})}else cards.scrollLeft=0;
+  opts.append(btn(tr('Referans ekle','Add reference'),'small',()=>edit('add')));
+  const designing=view.intent==='design';
+  const skip=btn(designing?tr('Referanssız üret','Create without a reference'):tr('Referanssız devam','Skip references'),'flat small',()=>send('none'));
+  if(designing&&requested.has('skip'))skip.disabled=true;
+  actions.append(skip);
+  if(selected){
+    const select=el('select','small');select.setAttribute('aria-label',tr('İlham alınacak özellik','Focus'));
+    for(const name of facets())select.add(new Option(name));select.selectedIndex=focus;select.onchange=()=>{focus=select.selectedIndex;render();$('actions').querySelector('select')?.focus()};select.disabled=busy||sent;
+    const create=btn(tr('Onayla ve üret','Confirm and create'),'primary',()=>send('create'),'next');
+    create.disabled=busy||requested.has(choiceKey());
+    actions.append(select,btn(tr('Yalnızca incele','Inspect only'),'small',()=>send('inspect')),create);
+    const note=el('small','',tr('Onayladığında ChatGPT’den seçtiğin görselle tasarımı üretmesini isteyeceğiz.','Confirm and create sends your chosen image and a request to create this design to ChatGPT.'));note.style.width='100%';note.style.textAlign='right';actions.append(note)
+  }else if(!empty){
+   const delegated=btn(designing?tr('Idemind seçip üretsin','Let Idemind choose and create'):tr('Idemind’e bırak','Let Idemind choose'),'primary',()=>send('auto'));
+   if(designing&&requested.has('auto-'+pos))delegated.disabled=true;
+   actions.append(delegated)
+  }
+ }
+ $('submit').disabled=$('cancel').disabled=$('field').disabled=busy||sent;
+ resize()
+}
+function facets(){return tr(['Birebir uyarla','Fikir ve kurgu','Kompozisyon','Tipografi','Işık','Renk','Doku'],['Faithful adaptation','Concept','Composition','Typography','Lighting','Color','Texture'])}
+function read(data,meta){
+ const queue=[data,meta],seen=new Set(),thumbs={};let result;
+ for(let i=0;queue.length&&i<40;i++){
+  let v=queue.shift();if(typeof v==='string'){try{v=JSON.parse(v)}catch{continue}}
+  if(!v||typeof v!=='object'||seen.has(v))continue;seen.add(v);
+  if(Array.isArray(v.items)&&typeof v.status==='string'&&!result)result=v;
+  if(v['idemind/thumbnails'])Object.assign(thumbs,v['idemind/thumbnails']);
+  if(Array.isArray(v))queue.push(...v.slice(0,8));else for(const k of ['structuredContent','structured_content','_meta','mcp_tool_result','call_tool_result','result','content','text','toolOutput','toolResponseMetadata'])if(v[k])queue.push(v[k])
+ }
+ if(!result)throw Error('unavailable');
+ const rows=result.items.slice(0,12).map(x=>({...x,data:thumbs[x.reference_id]}));
+ if(rows.some(x=>x.source_url!=='https://www.pinterest.com/pin/'+x.reference_id?.split('_')[1]+'/'||!/^pin_[1-9][0-9]{0,19}_[a-f0-9]{24}_[a-f0-9]{24}$/.test(x.reference_id)||!/^\/9j\/[a-zA-Z0-9+/=]+$/.test(x.data)))throw Error('missing_preview');
+ return {...result,items:rows}
+}
+function consume(data,meta){
+ if(pos>=0||dead)return;let p;try{p=read(data,meta)}catch{return}
+ if(p.locale==='en')locale='en';
+ if(!p.search_url){$('hint').textContent=tr('Bu arama açılamadı. Sohbetten yeniden iste.','Please try again in chat.');return}
+ view=p;initSeen=p.seen_pin_ids||[];pool=[...p.items];pinned=pool.find(x=>x.source_url===p.keep_pin)||null;
+ if(pinned)pool=pool.filter(x=>x!==pinned);appendPage()
+}
+function appendPage(){
+ const list=pool.splice(0,pinned?2:3);
+ if(pinned)list.splice(Math.min(list.length,Math.max(0,items().indexOf(pinned))),0,pinned);
+ if(!list.length&&pos>=0)return;
+ selected=is(selected,pinned)?pinned:null;pages.push({items:list});pos=pages.length-1;$('status').textContent='';render();
+ if(pos>0||list.length&&initSeen.length)sync()
+}
+async function refresh(){
+ if(busy||dead||sent||editor)return;
+ if(pos+1<pages.length){pos++;selected=pinned=null;render();sync();return}
+ if(pool.length){appendPage();return}
+ await send('more')
+}
+async function addPins(){
+ const raw=$('field').value.trim().split(/[\s,;]+/);const urls=[];
+ for(const value of raw){
+  const match=/^https:\/\/(?:www\.|[a-z]{2}\.)?pinterest\.com\/pin\/([1-9][0-9]{0,19})\/?(?:[?#]\S*)?$/i.exec(value);
+  if(!match){$('status').textContent=tr('Bu bağlantı desteklenmiyor. Görselin kaynak sayfasındaki tam bağlantıyı kullan.','Unsupported link. Use the full address of the original design page.');return}
+  const url='https://www.pinterest.com/pin/'+match[1]+'/';
+  if(!urls.includes(url)&&!seenIds().includes(match[1]))urls.push(url)
+ }
+ if(!urls.length||urls.length>12){$('status').textContent=tr('Henüz gösterilmemiş en fazla 12 referans ekle.','Add up to 12 unseen references.');return}
+ busy=true;$('status').textContent=tr('Referanslar doğrulanıyor…','Checking references…');render();
+ try{
+  const args={query:view.query,locale,kind:view.kind,mode:'choose',intent:view.intent||'browse',pins:urls},name='show_design_references';
+  const res=initialized&&caps.serverTools||!window.openai?.callTool?await rpc('tools/call',{name,arguments:args},24000):await window.openai.callTool(name,args);
+  const incoming=read(res),seen=new Set(pages.flatMap(p=>p.items.map(x=>x.preview_sha256)));
+  const more=incoming.items.filter(x=>!seen.has(x.preview_sha256));if(!more.length){if(incoming.unverified_links?.length){view.unverified_links=incoming.unverified_links;editor='';$('edit').hidden=true}throw Error()}
+  pool=[...more,...pool.filter(x=>!more.some(y=>x.preview_sha256===y.preview_sha256))];
+  view.mode='choose';view.unverified_links=incoming.unverified_links||[];editor='';$('edit').hidden=true;appendPage()
+ }catch{$('status').textContent=tr('Yeni bir referans doğrulanamadı. Bağlantıyı kontrol et.','No new reference could be verified. Check the URL.')}
+ finally{busy=false;render()}
+}
+$('cancel').onclick=()=>edit('');
+$('submit').onclick=()=>{if(editor==='add'&&$('field').value.trim())addPins();else $('field').focus()};
+$('field').onkeydown=e=>{if(e.key==='Escape')edit('');if(e.key==='Enter'&&!e.isComposing&&!e.shiftKey){e.preventDefault();$('submit').click()}};
+function choiceKey(){return selected?.reference_id+'-'+focus}
+const requested=new Set();
+let lastChannel=window.openai?.widgetState?.imageIds?.length?'file':'';
+async function clearSelection(){
+ if(lastChannel==='file'&&window.openai?.setWidgetState){
+  await window.openai.setWidgetState({modelContent:{selection:null},privateContent:{},imageIds:[]})
+ }else if(lastChannel==='context'){
+  const ack=await rpc('ui/update-model-context',{content:[{type:'text',text:'{"selection":null}'}]},4500);
+  if(!ack||ack.isError)throw Error()
+ }
+ lastChannel=''
+}
+async function checked(data,digest){
+ if(!/^\/9j\/[a-zA-Z0-9+/=]+$/.test(data)||data.length>520000)return null;
+ const bytes=Uint8Array.from(atob(data),c=>c.charCodeAt(0));
+ const hash=Array.from(new Uint8Array(await crypto.subtle.digest('SHA-256',bytes)),n=>n.toString(16).padStart(2,'0')).join('');
+ return hash===digest?bytes:null
+}
+async function transfer(x,mode,facet){
+ let data=x.data,digest=x.preview_sha256,width=x.width,height=x.height,resolution='preview_only';
+ if(!await checked(data,digest))throw Error('preview');
+ if(x.image_url){
+  const name='get_design_reference',args={reference_id:x.reference_id,image_url:x.image_url};
+  let response;
+  try{response=initialized&&caps.serverTools||!window.openai?.callTool?
+    await rpc('tools/call',{name,arguments:args},14000):await window.openai.callTool(name,args)}catch{}
+  const result=response?.structuredContent||response?.structured_content;
+  if(result){
+   if(['expired','preview_changed','access_paused'].includes(result.status))throw Error('changed');
+   if(result.status==='verified'){
+    if(result.reference_id!==x.reference_id||result.source_url!==x.source_url||result.preview_sha256!==digest)throw Error('changed');
+    const image=response.content?.find(i=>i.type==='image'&&i.mimeType==='image/jpeg');
+    if(result.resolution==='observed_detail'&&image){
+     if(!await checked(image.data,result.image_sha256))throw Error('changed');
+     data=image.data;digest=result.image_sha256;width=result.width;height=result.height;resolution=result.resolution
+    }
+   }
+  }
+ }
+ const info={reference_id:x.reference_id,source_url:x.source_url,preview_sha256:x.preview_sha256,image_sha256:digest,
+  resolution,width,height,facet,mode,intent:view.intent||'browse',kind:view.kind,seen_pin_ids:seenIds(),keep_pin:pinned?.source_url||''};
+ const image={type:'image',data,mimeType:'image/jpeg'};
+ await ctx.catch(()=>{});
+ if(dead)throw Error();
+ // Use the host's declared image channel. Never attach siblings, previous choices or search results.
+ if(initialized&&caps.message?.text&&caps.message?.image)return {image,info,channel:'message'};
+ if(window.openai?.uploadFile&&window.openai?.setWidgetState){
+  try{
+   const bytes=await checked(data,digest);
+   if(!bytes)throw Error();
+   const file=new File([bytes],'reference-'+x.source_url.split('/')[4]+'.jpg',{type:image.mimeType});
+   const {fileId}=await window.openai.uploadFile(file,{library:false});
+   if(dead||!fileId||typeof fileId!=='string')throw Error();
+   await window.openai.setWidgetState({modelContent:info,privateContent:{},imageIds:[fileId]});
+   return {info,channel:'file'}
+  }catch{}
+ }
+ if(!dead&&initialized&&caps.updateModelContext?.image){
+  try{const ack=await rpc('ui/update-model-context',{content:[{type:'text',text:JSON.stringify(info)},image]},6500);
+   if(ack&&!ack.isError)return {info,channel:'context'}
+  }catch{}
+ }
+ // The host may expose only text. Require a fresh image from the signed tool instead.
+ return {info,channel:'tool'}
+}
+function choiceText(mode,facet,x){
+ const full=focus===0;
+ const request=mode==='inspect'?tr('Yalnızca incele. Görsel üretme. Odak alanım '+facet+'.','Inspect only. Do not generate. Focus on '+facet+'.'):
+ tr('Evet, bu seçimle şimdi görsel üretimini onaylıyorum. '+(full?'Seçtiğim tasarımı bu iş için birebir uyarla. Kadrajı, tipografiyi, satır hizalarını, ışığı ve renk ilişkilerini koru.':'Seçtiğim tasarımın yalnızca şu özelliğini uyarla — '+facet+'.')+
+ ' Güncel briefi, varsa markanın kurallarını ve onaylı geçmiş işlerini esas al. Seçtiğim görseli doğrudan görsel girdi olarak kullan ve şimdi üret. Yalnızca metinden üretme.',
+ 'Yes, I confirm creating the image now with this selection. '+(full?'Adapt this chosen design faithfully. Preserve framing, typography, line alignment, lighting and color relationships.':'Adapt only the following aspect of the chosen design — '+facet+'.')+
+ ' Follow the current brief, applicable brand rules and approved history. Use the selected image as direct visual input and generate now. Do not generate from text alone.');
+ return request+' '+tr('Seçtiğim referans ','Selected reference ')+x.source_url.split('/')[4]
+}
+async function send(mode){
+ if(busy||sent||dead)return;
+ const ids=items().map(x=>x.reference_id).join(', '),facet=facets()[focus];
+ const again=mode==='more',chosen=mode==='inspect'||mode==='create';
+ const designAction=view.intent==='design'&&(mode==='none'||mode==='auto');
+ const requestKey=mode==='create'&&selected?choiceKey():designAction?(mode==='none'?'skip':'auto-'+pos):'';
+ if(chosen&&!selected||requestKey&&requested.has(requestKey))return;
+ const same=tr(' Önceki briefi ve sınırlarını koru. Yalnızca üretim istediysem uygula.',' Preserve my brief and constraints. Apply only if I asked for production.');
+ let msg=designAction&&mode==='none'?tr('Bu iş için referans kullanmadan şimdi üret. Briefi ve sabit kararları koru.','Create this design now without references. Keep my brief and locked choices.'):
+ designAction&&mode==='auto'?tr('Bu seçeneklerden en uygununu Idemind seçsin ve şimdi üretsin. Uygun olan yoksa referanssız üret. ','Let Idemind choose the best option and create now. If none fits, create without a reference. ')+ids+tr('. Briefi ve sabit kararları koru.','. Keep my brief and locked choices.'):
+ mode==='none'?tr('Referanssız devam edelim.','Continue without a reference.'):
+ chosen?choiceText(mode,facet,selected):
+ mode==='auto'?tr('Bu seçenekleri Idemind değerlendirsin. Güçlü bir katkı yoksa referans kullanma. '+ids+'.','Let Idemind choose among these. Skip weak options. '+ids+'.'):
+ tr('Aynı yönde yeni tasarımlar araştır ve görsel kartlarla göster.','Find unseen designs in this direction and show visual cards.');
+ if(!chosen&&!designAction)msg+=again?tr(' Briefi ve sabit kararları koru. Şimdilik sadece yeni referansları göster.',' Keep the brief and locks. Only show new references for now.'):same;
+ busy=true;$('manual').hidden=true;$('status').textContent=chosen?tr('Seçilen görsel hazırlanıyor…','Preparing selected image…'):'';render();
+ let attachment;
+ try{await clearSelection()}catch{
+  busy=false;$('status').textContent=tr('Önceki seçim temizlenemedi. İstek gönderilmedi.','Previous selection could not be cleared. Nothing sent.');render();return
+ }
+ if(chosen){
+  try{
+   attachment=await transfer(selected,mode,facet);lastChannel=attachment.channel;
+   if(attachment.channel==='tool')msg+=tr(' Önce Idemind’den seçili görseli al. ',' First retrieve the chosen image from Idemind. ')+selected.reference_id;
+  }catch{
+   busy=false;$('status').textContent=tr('Seçilen görsel doğrulanamadı. İstek gönderilmedi. Kartları yenile.','Could not verify this selection. Nothing sent. Refresh the cards.');render();return
+  }
+ }
+ if(again){
+  sync();let updated=false;
+  if(initialized&&caps.updateModelContext)try{const result=await ctx;updated=!!result&&!result.isError}catch{}
+  if(pinned)msg+=tr(' Sabit kalsın ',' Keep ')+pinned.source_url.split('/')[4];
+  if(!updated&&seenIds().length)msg+=tr(' Öncekileri tekrarlama. ',' Exclude previous references. ')+seenIds().join(', ');
+ }
+ try{
+  if(dead)return;
+  const content=[{type:'text',text:msg}];
+  if(attachment?.image)content.push(attachment.image);
+  if(initialized&&caps.message?.text){const ack=await rpc('ui/message',{role:'user',content});if(!ack||ack.isError)throw Error()}
+  else if(window.openai?.sendFollowUpMessage)await window.openai.sendFollowUpMessage({prompt:msg});
+  else throw Error();
+  if(requestKey)requested.add(requestKey);
+  sent=false;editor='';$('edit').hidden=true;$('status').textContent=chosen?
+   ((mode==='create'?tr('Üretim isteği ChatGPT’ye iletildi.','Creation request sent to ChatGPT.'):tr('İnceleme isteği iletildi.','Inspection requested.'))+
+   (attachment.channel==='tool'?tr(' Görseli sohbette Idemind alacak.',' Image requested from Idemind in chat.'):
+   ' · '+attachment.info.width+' × '+attachment.info.height+' px')):again?tr('Yeni arama isteği sohbete iletildi.','Search request sent to chat.'):tr('Tercihin sohbete iletildi.','Choice sent to chat.')
+ }catch(err){try{await clearSelection()}catch{}if(requestKey&&err?.message==='timeout')requested.add(requestKey);manual(msg)}finally{busy=false;render()}
+}
+function theme(ctx){if(['light','dark'].includes(ctx?.theme))root.dataset.theme=ctx.theme}
+window.addEventListener('message',e=>{
+ if(e.source!==parent||dead||(origin&&e.origin!==origin))return;
+ const m=e.data;if(m?.jsonrpc!=='2.0')return;
+ const job=rpcQueue.get(m.id);
+ if(job){if(!origin)origin=e.origin;rpcQueue.delete(m.id);clearTimeout(job.timer);m.error?job.reject(Error('host_error')):job.resolve(m.result);return}
+ if(m.method==='ui/notifications/tool-result')consume(m.params,window.openai?.toolResponseMetadata);
+ if(m.method==='ui/notifications/host-context-changed')theme(m.params);
+ if(m.method==='ui/resource-teardown'){dead=true;post({id:m.id,result:{}})}
+});
+window.addEventListener('openai:set_globals',e=>{const v=e.detail?.globals;theme(v);consume(v?.toolOutput||window.openai?.toolOutput,v?.toolResponseMetadata||window.openai?.toolResponseMetadata)});
+rpc('ui/initialize',{appInfo:{name:'Idemind References',version:'1.3.0'},appCapabilities:{availableDisplayModes:['inline']},protocolVersion:'2026-01-26'}).then(r=>{
+ caps=r.hostCapabilities||{};initialized=true;theme(r.hostContext);post({method:'ui/notifications/initialized',params:{}});resize()
+}).catch(()=>{});
+theme(window.openai);consume(window.openai?.toolOutput,window.openai?.toolResponseMetadata);
+setTimeout(()=>{if(pos<0){$('hint').textContent=tr('Kart yüklenemedi. Sohbette referansları yeniden iste.','Could not load the card. Request references again.');$('app').setAttribute('aria-busy','false')}},14000);
+</script></body></html>

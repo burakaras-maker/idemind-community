@@ -1,0 +1,33 @@
+<!-- SPDX-License-Identifier: MPL-2.0
+This Source Code Form is subject to the terms of the Mozilla Public
+License, v. 2.0. If a copy of the MPL was not distributed with this
+file, You can obtain one at https://mozilla.org/MPL/2.0/. -->
+<!doctype html><html lang="en"><meta charset="utf-8"><title>Idemind Studio</title>
+<style>body{margin:18px;background:#151322;color:#faf9ff;font:14px/1.4 system-ui}button,input{box-sizing:border-box;width:100%;padding:10px;margin:4px 0;border:0;border-radius:10px;background:#322f46;color:white}button{cursor:pointer}button:disabled{opacity:.4}#apply,#export{background:#d2ff37;color:#151322}#result{color:#d2ff37}p{margin:7px 0}h3{margin:12px 0 4px}</style>
+<h3>Design system</h3><p>Export selected layers and style values. No artwork or text content is sent.</p>
+<button id="export">Export selection</button><input type="file" accept=".json" aria-label="Idemind system">
+<button id="check">Check selection</button><button id="apply" disabled>Apply checked edits</button>
+<h3>Local components</h3><button id="make">Make selection a component</button><button id="instance">Place linked instance</button>
+<p id="result" role="status"></p>
+<script>
+let system;
+const apply=document.querySelector("#apply"),result=document.querySelector("#result");
+document.querySelector("input").onchange=async e=>{
+ apply.disabled=true;system=null;
+ try{const f=e.target.files[0];if(f.size>150000)throw Error();system=JSON.parse(await f.text());result.textContent="Check the selected layers."}
+ catch{result.textContent="Select an Idemind JSON file under 150 KB."}
+};
+for(let b of document.querySelectorAll("button"))b.onclick=()=>{
+ apply.disabled=true;
+ parent.postMessage({op:b.id,system:b.id==="apply"||b.id==="check"?system:null},"*")
+};
+window.addEventListener("message",e=>{
+ if(e.source!==parent||!e.data)return;
+ apply.disabled=!e.data.ready;
+ result.textContent=e.data.message||"";
+ if(e.data.system){
+ const a=document.createElement("a");
+ a.href=URL.createObjectURL(new Blob([JSON.stringify(e.data.system)],{type:"application/json"}));a.download="selection.json";a.click();setTimeout(()=>URL.revokeObjectURL(a.href),1000)
+ }
+});
+</script></html>

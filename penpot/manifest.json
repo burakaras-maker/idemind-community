@@ -1,0 +1,1 @@
+{"name":"Idemind Studio","description":"Check a selection against project tokens and reuse local components.","version":2,"code":"plugin.js","icon":"icon.png","permissions":["content:write","library:write","allow:downloads"]}
