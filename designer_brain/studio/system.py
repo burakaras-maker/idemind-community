@@ -108,6 +108,9 @@ def inspect(system):
             typ, v = palette[ref]
             check(FIELDS[field] == typ)
             current = properties[field]
+            # Apply the editor's sub-pixel tolerance only to shape dimensions.
+            if field in ("width", "height") and abs(current - v) < 0.001:
+                continue
             if current != v and not (field == "fill" and current.lower() == v):
                 changes.append(dict(node=ident, field=field, expected=v, actual=current, token=ref))
     for name, root in components.items():
