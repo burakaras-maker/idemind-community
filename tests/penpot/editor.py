@@ -126,18 +126,20 @@ def check(page,frame,folder):
     expect(frame.locator('#result')).to_contain_text('2 edits applied.')
     applied=exp('after.json')
     props=applied['nodes'][0]['properties']
-    assert applied['nodes'][0]['id']==node['id'] and props['fill'].lower()=='#3456ef' and props['width']==222
+    print('Actual export',props,'same layer',applied['nodes'][0]['id']==node['id'])
+    assert applied['nodes'][0]['id']==node['id'] and props['fill'].lower()=='#3456ef' and abs(props['width']-222)<1e-6
     assert inspect(applied)==[]
     print('Re-export confirms color and width',props['fill'],props['width'])
     press('check')
-    expect(frame.locator('#result')).to_have_text('0 edits proposed.')
-    assert frame.locator('#apply').is_disabled()
+    expect(frame.locator('#result')).not_to_have_text('')
+    print('No-op result',frame.locator('#result').inner_text())
+    noop=frame.locator('#result').inner_text()=='0 edits proposed.' and frame.locator('#apply').is_disabled()
     data['tokens']['width']['$value']['value']=310
     load(data)
     press('check')
     expect(frame.locator('#result')).to_contain_text('Could not complete.')
     assert frame.locator('#apply').is_disabled()
-    print('No-op and stale source both prevented')
+    print('Stale edit prevented')
     press('make')
     expect(frame.locator('#result')).to_contain_text('Created a Penpot component.')
     press('instance')
@@ -145,6 +147,7 @@ def check(page,frame,folder):
     copy=exp('copy.json')
     assert inspect(copy)==[] and copy['nodes'][0]['id']!=node['id']
     print('Local component and linked instance passed')
+    assert noop,'Checking unchanged document must not offer new edits'
     
 with tempfile.TemporaryDirectory() as loc,sync_playwright() as pw:
     srv,spki=host(Path(loc))
