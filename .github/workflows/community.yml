@@ -26,5 +26,6 @@ jobs:
           docker compose run --rm -T local call list_brands --local-user personal | python3 -c 'import json,sys; assert json.load(sys.stdin) == {"ok":True,"data":[]}'
           docker compose run --rm -T --entrypoint python local -c 'from pathlib import Path; import os; assert os.getuid()==10001 and Path("/data/brain.db").is_file()'
       - name: Run offline acceptance tests without network access
+        # Test SQLite and previews on the data volume. /tmp is a 64 MiB scratch disk.
         run: |
-          docker compose run --rm -T -v "$PWD/test_community.py:/app/test_community.py:ro" --entrypoint python local test_community.py
+          docker compose run --rm -T -e TMPDIR=/data -v "$PWD/test_community.py:/app/test_community.py:ro" --entrypoint python local test_community.py
