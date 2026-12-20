@@ -109,9 +109,9 @@ def check(page,frame,folder):
     data=exp('first.json')
     assert inspect(data)==[] and len(data['nodes'])==1
     node=data['nodes'][0]
-    assert node['kind']=='rect' and 'fill' in node['properties']
-    print('Selection accepted by Community',node['kind'],node['properties'])
     print('SYNTHETIC_SELECTION',json.dumps(data,separators=(',',':')))
+    assert node['kind']=='rectangle' and 'fill' in node['properties']
+    print('Selection accepted by Community',node['kind'],node['properties'])
     data['tokens']={'accent':{'$type':'color','$value':{'colorSpace':'srgb','components':[52/255,86/255,239/255]}},'width':{'$type':'dimension','$value':{'value':222,'unit':'px'}}}
     node['bindings']={'fill':'accent','width':'width'}
     assert len(inspect(data))==2
