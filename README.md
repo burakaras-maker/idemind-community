@@ -4,7 +4,7 @@ Keep the brief, the version you chose and the reasons behind your last revision 
 
 For example, ask your app to find a campaign by brand and project, reopen the selected poster and check the type and colors before adapting it to another format. Your app handles generation and editing. Idemind stores the project context and the previews that the app successfully supplies. Keep your editable originals.
 
-**Release candidate 0.7.115rc1** · [MPL 2.0](LICENSE) · [Attribution](NOTICE.md) · [Security](SECURITY.md)
+**Release candidate 0.7.115rc2** · [MPL 2.0](LICENSE) · [Attribution](NOTICE.md) · [Security](SECURITY.md)
 
 ## Choose how to run it
 
@@ -97,8 +97,24 @@ Stop all writes before upgrading or copying data. Back up the whole directory to
 
 ## Optional Penpot integration
 
-Serve only the `penpot/` directory over trusted HTTPS. Register its `manifest.json` in Penpot. Export selected layers and inspect the file for sensitive layer names before moving it. In Studio, import the file into the correct project's design system, assign values, bind supported properties and save. Export the result to compare it with the same selection in Penpot. Work on a copy and inspect the result before applying changes. The plugin includes source and compiled JavaScript. Its permissions allow writing selected content and library items and downloading your export.
+This is a file exchange with the Penpot editor. It does not give Community access to your Penpot account. You choose which layers to export and when to apply an edit.
+
+### Try one shape
+
+1. Serve **only** the `penpot/` directory at a trusted HTTPS origin. Make its four browser resources available together. Allow the editor to fetch the manifest and script across origins. In Penpot, open the plugin manager, enter the full URL ending in `/manifest.json`, review the requested permissions and choose **Install**.
+2. Create a rectangle in a private test file. Select it, open **Idemind Studio** in the plugin manager, and choose **Export selection**. Review `selection.json` before sharing it. It contains layer IDs, names, hierarchy and style values. A layer name can include confidential information.
+3. Open a test project in Community Studio. Under **Design system**, choose the JSON and select **Import & check**. Import replaces the saved system in this project. Export a copy before replacing anything you want to keep.
+4. Add a **Fill** color and a **Size (px)** value. Bind the color to the rectangle fill and the dimension to its width. Choose **Save & check**, then **Export system**. The resulting `idemind.json` includes both the token values and the layer bindings.
+5. Return to the original selection in Penpot. Load `idemind.json` and choose **Check selection**. Review the proposed edits. Only **Apply checked edits** changes the layer. Inspect the result in the editor. Check the same file again to confirm there are no pending edits.
+
+Each imported file is limited to 150,000 bytes and the system can contain at most 500 layers. The plugin works with a subset of properties. Choose simple solid fills for this example. A changed property or a different layer can prevent a proposal. Export a new selection if you have edited the source. Width and height differences under 0.001 px are treated as editor rounding. Type and color changes are checked separately.
+
+### Reuse a component
+
+Choose **Make selection a component** for a single eligible layer. Select the component and choose **Place linked instance**. These operations write to the document and its local library. Test on a copy first.
 
 ## Release scope
 
-This candidate targets a single SQLite-backed deployment. Managed cloud recovery, profile synchronization between devices, payment processing and old hosted panel snapshots are outside this distribution. Check app-specific capabilities before promising automatic image capture. The companion Penpot integration, Docker deployment and your real OAuth provider need local verification in your environment.
+This candidate targets a single SQLite-backed deployment. Managed cloud recovery, profile synchronization between devices, payment processing and old hosted panel snapshots are outside this distribution. Check app-specific capabilities before promising automatic image capture. The end-to-end test uses Penpot 2.20.0, a separate oidc-provider 9.16.2 identity service and two synthetic identities. It checks sign-in, tenant isolation, persistence, color and width changes, stale edits and linked components. Check the permissions and setup of your own provider before connecting real projects.
+
+The [integration test](tests/penpot/editor.py) runs the editor in an isolated job. [Its workflow](.github/workflows/penpot.yml) describes the setup. Test credentials and certificates are generated for each run. Keep this fixture separate from real deployments.

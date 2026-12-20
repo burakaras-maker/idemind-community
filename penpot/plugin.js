@@ -31,6 +31,14 @@ function selection() {
     requireValue(nodes.length);
     return { nodes, map };
 }
+// Penpot returns fractional measurements even when the editor shows whole pixels.
+function matches(field, left, right) {
+    if (field === "fill" && typeof left === "string" && typeof right === "string")
+        return left.toLowerCase() === right.toLowerCase();
+    if ((field === "width" || field === "height") && typeof left === "number" && typeof right === "number")
+        return Math.abs(left - right) < 0.001;
+    return left === right;
+}
 function plan(input) {
     const { nodes, map } = selection(), todo = [];
     requireValue(input.nodes.length > 0 && input.nodes.length <= 500);
@@ -63,10 +71,10 @@ function plan(input) {
                 requireValue(["width", "height", "fontSize"].includes(field) && token.$type === "dimension" && v.unit === "px" && Number.isFinite(v.value) && v.value > 0 && v.value <= 4096);
                 props[field] = v.value;
             }
-            if (props[field] === current.properties[field])
+            if (matches(field, props[field], current.properties[field]))
                 delete props[field];
             else
-                requireValue(current.properties[field] === source.properties[field]);
+                requireValue(matches(field, current.properties[field], source.properties[field]));
         }
         if (props.fontFamily && s.type === "text") {
             const font = penpot.fonts.findByName(String(props.fontFamily));

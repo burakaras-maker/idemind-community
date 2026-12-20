@@ -30,6 +30,20 @@ class Local(unittest.TestCase):
         self.enterContext(patch.dict(os.environ,{"IDEMIND_STUDIO":"1","IDEMIND_DISPLAY_PREVIEW_WRITES":"1",
             "DESIGNER_DB":str(self.db),"IDEMIND_EDITION":"community"}))
 
+    def test_penpot_dimensions(self):
+        from designer_brain.studio.system import inspect
+
+        props = dict(width=222.0000088214873, height=110, fill="#3456EF", fontSize=12.0001)
+        node = dict(id="layer", kind="rectangle", parent=None, name="Sample", properties=props,
+                    bindings=dict(width="w", height="h", fill="ink", fontSize="size"))
+        def px(n):
+            return {"$type":"dimension","$value":{"value":n,"unit":"px"}}
+        ink = {"$type":"color","$value":{"colorSpace":"srgb","components":[52/255,86/255,239/255]}}
+        system = dict(nodes=[node], tokens=dict(w=px(222), h=px(110), ink=ink, size=px(12)), components={})
+        self.assertEqual([d["field"] for d in inspect(system)], ["fontSize"])
+        props.update(width=222.01, height=109.99, fill="#3456FE", fontSize=12)
+        self.assertEqual({d["field"] for d in inspect(system)}, {"width","height","fill"})
+
     def test_cli(self):
         command=[sys.executable,str(ROOT/"community.py")]
         run=subprocess.run(command+["call","list_brands","--local-user","local"],capture_output=True,

@@ -14,7 +14,7 @@ let system;
 const apply=document.querySelector("#apply"),result=document.querySelector("#result");
 document.querySelector("input").onchange=async e=>{
  apply.disabled=true;system=null;
- try{const f=e.target.files[0];if(f.size>150000)throw Error();system=JSON.parse(await f.text());result.textContent="Check the selected layers."}
+ try{const f=e.target.files[0];e.target.value="";if(f.size>150000)throw Error();system=JSON.parse(await f.text());result.textContent="Check the selected layers."}
  catch{result.textContent="Select an Idemind JSON file under 150 KB."}
 };
 for(let b of document.querySelectorAll("button"))b.onclick=()=>{

@@ -1,0 +1,50 @@
+# SPDX-License-Identifier: MPL-2.0
+# This Source Code Form is subject to the terms of the Mozilla Public
+# License, v. 2.0. If a copy of the MPL was not distributed with this
+# file, You can obtain one at https://mozilla.org/MPL/2.0/.
+name: Penpot integration
+on:
+  push:
+    branches: [main, checks/penpot-2.20]
+    paths: ['penpot/**', 'tests/penpot/**', 'designer_brain/studio/system.py', 'designer_brain/auth.py', 'designer_brain/web.py', '.github/workflows/penpot.yml']
+permissions:
+  contents: read
+jobs:
+  editor:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 11
+    env:
+      PENPOT_VERSION: '2.20.0'
+      COMPOSE_FILE: /tmp/penpot-smoke.yaml
+      COMPOSE_PROJECT_NAME: idemind-check
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: Start a disposable Penpot instance on loopback
+        run: |
+          set -euo pipefail
+          curl --retry 3 -fsSL https://raw.githubusercontent.com/penpot/penpot/4651a5962ffe83925d775d1b80af4e702e9fab81/docker/images/docker-compose.yaml -o "$COMPOSE_FILE"
+          echo "1cc8c2971bf6ee19f6e3ee244ecbc15a276112678a0580e27c762f74ad9a0e7e  $COMPOSE_FILE" | sha256sum -c -
+          python3 tests/penpot/prepare.py
+          docker compose up --quiet-pull -d penpot-frontend
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: '24'
+          package-manager-cache: false
+      - name: Install the test driver
+        run: |
+          python3.12 -m venv /tmp/app
+          /tmp/app/bin/python -m pip install --quiet --only-binary=:all: --require-hashes -r requirements.lock
+          npm --prefix tests/penpot ci --ignore-scripts --no-fund --no-audit
+          python3 -m venv /tmp/ui
+          /tmp/ui/bin/python -m pip install --disable-pip-version-check playwright==1.58.0
+      - name: Verify the real editor, export, binding and component workflow
+        run: /tmp/ui/bin/python -u tests/penpot/editor.py
+      - name: Stop the disposable stack
+        if: always()
+        run: |
+          if test -f "$COMPOSE_FILE" && test -f /tmp/compose-ready; then
+            docker compose ps --format '{{.Name}} {{.State}}'
+            docker compose down --volumes --timeout 8
+          fi

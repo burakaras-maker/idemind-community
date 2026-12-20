@@ -1,0 +1,1 @@
+{"name":"local-oauth-acceptance","private":true,"version":"1.0.0","type":"module","dependencies":{"oidc-provider":"9.16.2"}}
