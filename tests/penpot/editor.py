@@ -82,7 +82,7 @@ def launch(page,ctx):
         page.get_by_role('button',name=re.compile('^'+label+'$',re.I)).click()
     click('Install')
     click('Allow')
-    click('Try plugin')
+    page.get_by_text(re.compile('^(Try plugin|Open)$',re.I),exact=True).last.click()
     end=time.monotonic()+24
     while time.monotonic()<end:
         for frame in page.frames:
@@ -159,6 +159,9 @@ with tempfile.TemporaryDirectory() as loc,sync_playwright() as pw:
         check(page,frame,Path(loc))
     except Exception as exc:
         print('Fetched',sorted(seen),'Page errors',problems[:5])
+        for f in page.frames:
+            if f.url.startswith(issuer+'/') and f.locator('#result').count():
+                print('Plugin feedback',f.locator('#result').inner_text()[:160])
         print('UI',re.sub(r'[\w.-]+@[\w.-]+','profile',page.locator('body').inner_text())[:460])
         raise
     finally:
