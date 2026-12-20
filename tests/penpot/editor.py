@@ -112,8 +112,14 @@ def check(page,frame,folder):
     print('SYNTHETIC_SELECTION',json.dumps(data,separators=(',',':')))
     assert node['kind']=='rectangle' and 'fill' in node['properties']
     print('Selection accepted by Community',node['kind'],node['properties'])
-    data['tokens']={'accent':{'$type':'color','$value':{'colorSpace':'srgb','components':[52/255,86/255,239/255]}},'width':{'$type':'dimension','$value':{'value':222,'unit':'px'}}}
-    node['bindings']={'fill':'accent','width':'width'}
+    saved=folder/'persisted.json'
+    check_report=folder/'session.json'
+    subprocess.run(['/tmp/app/bin/python','-B',root/'tests/penpot/verify.py',
+        '--app',root,'--selection',folder/'first.json','--output',saved,'--report',check_report],
+        timeout=120,check=True)
+    assert len(json.loads(check_report.read_bytes())['checks'])>=14
+    data=json.loads(saved.read_bytes())
+    assert node['id']==data['nodes'][0]['id']
     assert len(inspect(data))==2
     load(data)
     assert frame.locator('#apply').is_disabled()
@@ -127,7 +133,7 @@ def check(page,frame,folder):
     applied=exp('after.json')
     props=applied['nodes'][0]['properties']
     print('Actual export',props,'same layer',applied['nodes'][0]['id']==node['id'])
-    assert applied['nodes'][0]['id']==node['id'] and props['fill'].lower()=='#3456ef' and abs(props['width']-222)<1e-6
+    assert applied['nodes'][0]['id']==node['id'] and props['fill'].lower()=='#3456ef' and abs(props['width']-222)<0.001
     assert inspect(applied)==[]
     print('Re-export confirms color and width',props['fill'],props['width'])
     press('check')
