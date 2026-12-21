@@ -4,7 +4,7 @@ Keep the brief, the version you chose and the reasons behind your last revision 
 
 For example, ask your app to find a campaign by brand and project, reopen the selected poster and check the type and colors before adapting it to another format. Your app handles generation and editing. Idemind stores the project context and the previews that the app successfully supplies. Keep your editable originals.
 
-**Development build 0.7.116.dev1** · [MPL 2.0](LICENSE) · [Attribution](NOTICE.md) · [Security](SECURITY.md)
+**Release candidate 0.7.116rc1** · [MPL 2.0](LICENSE) · [Attribution](NOTICE.md) · [Security](SECURITY.md)
 
 ## Choose how to run it
 
@@ -159,6 +159,12 @@ Each imported file is limited to 150,000 bytes and the system can contain at mos
 ### Reuse a component
 
 Choose **Make selection a component** for a single eligible layer. Select the component and choose **Place linked instance**. These operations write to the document and its local library. Test on a copy first.
+
+## Upgrading from 0.7.115rc2
+
+Stop the old process and back up the full private data directory before you upgrade. Keep the database and its companion files together. Try the upgrade on a copy first. Rebuild the container or install the pinned dependencies in a clean virtual environment. Reopen a known project and verify a preview before inviting teammates.
+
+Studio creates its workspace tables on first use. Existing project invitations and guest review links keep their own access rules. Check those links separately when changing team access. If you need to roll back, stop the service and restore the complete pre-upgrade backup. Review any newer changes and revocations before reopening access.
 
 ## Release scope
 
