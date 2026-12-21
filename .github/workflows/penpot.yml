@@ -6,7 +6,7 @@ name: Penpot integration
 on:
   push:
     branches: [main, checks/penpot-2.20]
-    paths: ['penpot/**', 'tests/penpot/**', 'designer_brain/studio/system.py', 'designer_brain/auth.py', 'designer_brain/web.py', '.github/workflows/penpot.yml']
+    paths: ['penpot/**', 'tests/penpot/**', 'designer_brain/**', 'community.py', 'requirements.lock', '.github/workflows/penpot.yml']
 permissions:
   contents: read
 jobs:

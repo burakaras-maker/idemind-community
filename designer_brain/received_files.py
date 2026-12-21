@@ -251,13 +251,15 @@ class ReceivedFileMixin:
             self._provenance_require("artifact", artifact["id"], allow_qa=True, purpose="task")
             if self._received_file_semantics(artifact) != FILE_MEASUREMENT:
                 raise BrainStoreError("received_file_evidence_invalid", "Received-file identity is unproven")
+            capture = None
             if payload.get("retention_mode") == "preview_only" and (payload.get("source_review") or {}).get("role") != "reference_screenshot":
                 display,key=self._received_display_binding(artifact,payload,request_key)
-                if self._display_preview_replay(display,key) is None:
+                capture = self._display_preview_replay(display,key)
+                if capture is None:
                     raise BrainStoreError("display_preview_corrupt", "Received preview-only receipt has no permanent display page")
             result = self._artifact_dict(artifact)
             result["provenance"] = self._provenance_decision("artifact", artifact["id"])
-            return {**result, **({"retention_mode":"preview_only"} if payload.get("retention_mode")=="preview_only" else {}), "revision_request_id": payload["revision_request_id"], "replay": True, "new_transport_verified": False,
+            return {**result, **_sync_result(capture), **({"retention_mode":"preview_only"} if payload.get("retention_mode")=="preview_only" else {}), "revision_request_id": payload["revision_request_id"], "replay": True, "new_transport_verified": False,
                     "delivery": self._artifact_delivery(project["id"], artifact["id"], artifact["sha256"], payload["revision_request_id"])}
 
     def _commit_received_file(self, payload, request_key, prepared):
@@ -291,6 +293,7 @@ class ReceivedFileMixin:
                 return replay
             self._check_revision(self._project(payload["project_id"]), payload["expected_revision"])
             logical_uri = "asset:idemind/received/" + uuid4().hex
+            capture = None
             old_pending = getattr(self, "_received_file_pending", None)
             self._received_file_pending = {"project_id": payload["project_id"], "uri": logical_uri,
                                            "sha256": prepared["original_sha256"]}
@@ -309,7 +312,7 @@ class ReceivedFileMixin:
                         actual=self._get("brain_artifacts","artifact",artifact["id"])
                         save_raster_evidence(self,actual,prepared["raster_dimensions"])
                         display,key=self._received_display_binding(actual,payload,request_key)
-                        self._commit_display_preview(display,key,prepared["preview"])
+                        capture = self._commit_display_preview(display,key,prepared["preview"])
                     elif "original_base64" in prepared:
                         self._archive_prepared_file(payload["project_id"], artifact["id"], prepared)
                     else:
@@ -327,5 +330,11 @@ class ReceivedFileMixin:
                         {**receipt, "request_key": request_key}, artifact["project_id"])
             result = self._artifact_dict(self._get("brain_artifacts", "artifact", artifact["id"]))
             result["provenance"] = self._provenance_decision("artifact", artifact["id"])
-            return {**result, **({"retention_mode":"preview_only"} if preview_only else {}), "revision_request_id": payload["revision_request_id"], "replay": False, "new_transport_verified": True,
+            return {**result, **_sync_result(capture), **({"retention_mode":"preview_only"} if preview_only else {}), "revision_request_id": payload["revision_request_id"], "replay": False, "new_transport_verified": True,
                     "delivery": self._artifact_delivery(artifact["project_id"], artifact["id"], artifact["sha256"], payload["revision_request_id"])}
+
+def _sync_result(capture):
+    """Preserve the page verification receipt on initial capture and retries."""
+    if not capture or "preview_sync" not in capture:
+        return {}
+    return {"preview_sync": capture["preview_sync"], "display_preview_coverage": capture["coverage"]}

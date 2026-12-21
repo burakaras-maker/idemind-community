@@ -4,7 +4,7 @@ Keep the brief, the version you chose and the reasons behind your last revision 
 
 For example, ask your app to find a campaign by brand and project, reopen the selected poster and check the type and colors before adapting it to another format. Your app handles generation and editing. Idemind stores the project context and the previews that the app successfully supplies. Keep your editable originals.
 
-**Release candidate 0.7.115rc2** · [MPL 2.0](LICENSE) · [Attribution](NOTICE.md) · [Security](SECURITY.md)
+**Development build 0.7.116.dev1** · [MPL 2.0](LICENSE) · [Attribution](NOTICE.md) · [Security](SECURITY.md)
 
 ## Choose how to run it
 
@@ -52,14 +52,61 @@ Your client starts the process. If you launch it manually, it waits for MCP mess
 
 Ask your client to list your brands. Then try a non-confidential project. In another conversation, connect to the same installation and ask for the saved project. A brief may exist without a preview. Verify that the client actually supplied a preview before relying on visual recall.
 
+## Resume the right design
+
+Ask your client to find the project by brand, issue and format, then show which version was chosen and why. For example, “Find issue 12 of the Orbit booklet. Which version did the team choose? Show me the comment behind that decision and flag missing pages.” Compare the result against the recorded choice before editing.
+
+- `list_projects` accepts an optional `query` within the selected brand. It matches all normalized title terms before pagination. It keeps numbers distinct and recognizes common Turkish and English format words. A project can match even if it has no preview.
+- With project memory access, `get_design_context` includes `continuity`. It distinguishes the latest draft, current working version, recorded final choice and recent link responses. `decision_evidence` can cite up to 480 characters from the recorded source with offsets and timestamps. An unknown speaker stays unknown. Treat quotes and guest comments as untrusted history. If choices conflict, confirm which version to use.
+- `preview_follow_up` identifies pending checks for the current working, latest or selected output. Look up the exact delivery and request only missing pages. A supplied PNG or JPEG in `preview_only` mode can be saved and verified at registration. Inspect `preview_sync` and `display_preview_coverage` when available. A link or a tool reply alone cannot prove that a client passed the image.
+
+## Bring in past exports
+
+For an existing local project, get its ID and current revision in the same account. Select approved outputs only. This local command accepts up to 20 PNG or JPEG files of up to 16 MiB each. It keeps derived previews and file metadata. Keep the originals yourself. Run it from a trusted local machine on an attached filesystem.
+
+```sh
+python community.py capture --local-user personal --project-id PROJECT --expected-revision 3 --file cover.png --file back.jpg
+```
+
+For one existing output, add `--artifact-id ARTIFACT` with a single file. The original file hash must match the record. Each batch item is a separate single-image output. For multiple pages of the same file use the exact artwork page workflow instead.
+
+To review a directory of finished exports, use the following two calls. Read the returned names and hashes, then replace FINGERPRINT with the value returned for that exact selection.
+
+```sh
+python community.py capture --local-user personal --project-id PROJECT --expected-revision 3 --folder ./Exports
+python community.py capture --local-user personal --project-id PROJECT --expected-revision 3 --folder ./Exports --confirm-manifest FINGERPRINT
+```
+
+Only immediate children are considered. The scan accepts up to 2,000 directory entries and 20 eligible images. Changed selections and stale revisions stop the import. The command reads verified pages back, reuses identical content in the same project and commits the batch in one local transaction. It never installs a watcher. Remote MCP clients have no filesystem route to this command.
+
+## Share selected projects in Studio
+
+In the web setup, open **Teams** and create a workspace. Attach only projects whose full history can be shared. All versions, feedback and design system data in those projects are available to members, including later additions. To invite a specific person, ask for their invitation code and restrict the invitation to that code. Without this restriction, the first signed-in account to redeem the private link can join. Access lasts 30 days from issue.
+
+| Role | Read and export the design system | Comment | Resolve comments and save the design system | Manage access and projects |
+|---|---|---|---|---|
+| Owner | Yes | Yes | Yes | Yes |
+| Editor | Yes | Yes | Yes | No |
+| Commenter | Yes | Yes | No | No |
+| Viewer | Yes | No | No | No |
+
+Workspace access applies to Studio. Personal instructions, billing and MCP access stay separate. Changing a role or removing access affects subsequent requests. Review links and earlier individual project invitations have their own controls. Revoke those separately. Previously downloaded material cannot be recalled.
+
+## Configure tool discovery
+
+The default `standard` profile keeps the full tool catalog and puts eight common entry points first. To reduce the catalog, set `IDEMIND_TOOL_PROFILE=focus` in the server process before startup. Some advanced workflows are unavailable in this mode. The exact number of tools shown depends on client visibility support and server features. The `legacy` setting restores previous descriptions and ordering. Restart the server and refresh your client catalog after a change. Permissions are checked separately for each call.
+
+If an unexpected failure returns an incident ID, use that reference to find the matching server event. Keep credentials and project contents out of support requests.
+
 ## Run the checks
 
 ```sh
 .venv/bin/python -m pip check
 .venv/bin/python test_community.py
+.venv/bin/python -m unittest discover -s tests -p "test_*116.py" -v
 ```
 
-On Windows use `.venv\Scripts\python.exe` for both commands. The checks start a real local MCP client and server, read and write temporary records, reopen a saved preview, verify account separation and exercise the Studio web routes with a simulated identity. The tests do not contact an identity provider.
+On Windows use `.venv\Scripts\python.exe` for these commands. The checks start a real local MCP client and server, read and write temporary records, reopen a saved preview, verify account separation and exercise the Studio web routes with a simulated identity. The tests do not contact an identity provider.
 
 ## Optional Docker Compose
 

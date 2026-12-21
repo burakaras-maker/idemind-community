@@ -14,7 +14,7 @@ from pathlib import Path
 
 def main(argv=None):
     parser = argparse.ArgumentParser(prog="designer-brain")
-    parser.add_argument("command", nargs="?", choices=["serve", "call", "export", "delete-account"], default="serve")
+    parser.add_argument("command", nargs="?", choices=["serve", "call", "capture", "export", "delete-account"], default="serve")
     parser.add_argument("tool", nargs="?")
     parser.add_argument("--transport", choices=["stdio", "streamable-http"], default="stdio")
     parser.add_argument("--db", type=Path, default=Path(os.getenv("DESIGNER_DB", "data/brain.sqlite3")))
@@ -24,6 +24,13 @@ def main(argv=None):
     parser.add_argument("--confirm-user", help="Repeat local account label to delete that account's product records")
     parser.add_argument("--host", default=os.getenv("DESIGNER_HOST", "127.0.0.1"))
     parser.add_argument("--port", type=int, default=int(os.getenv("PORT", "8780")))
+    parser.add_argument("--project-id", help="Existing local project for capture")
+    parser.add_argument("--expected-revision", type=int, help="Current project revision")
+    source = parser.add_mutually_exclusive_group()
+    source.add_argument("--file", action="append", type=Path, help="Selected PNG or JPEG, repeat up to 20 times")
+    source.add_argument("--folder", type=Path, help="Review up to 20 direct PNG or JPEG children")
+    parser.add_argument("--confirm-manifest", help="Confirm the exact folder fingerprint returned by capture")
+    parser.add_argument("--artifact-id", help="Attach to this existing output only if the bytes match")
     args = parser.parse_args(argv)
     if args.transport == "streamable-http" and args.local_user:
         parser.error("HTTP does not accept --local-user; configure OAuth instead")
@@ -34,6 +41,24 @@ def main(argv=None):
     try:
         from .auth import AuthConfig, SCOPES, tenant_for
         from .service import Principal, dispatch
+        if args.command == "capture":
+            from .local_capture import capture, capture_many
+            if not (args.project_id and (args.file or args.folder) and args.expected_revision) or args.tool:
+                parser.error("capture needs --file or --folder, --project-id and --expected-revision")
+            if args.confirm_manifest is not None and not args.folder:
+                parser.error("--confirm-manifest requires --folder")
+            common = (args.db, args.local_user, args.project_id, args.expected_revision)
+            if args.file and len(args.file) == 1:
+                receipt = capture(*common, args.file[0], existing=args.artifact_id)
+            else:
+                if args.artifact_id is not None:
+                    parser.error("--artifact-id needs exactly one --file")
+                receipt = capture_many(*common, args.file or [], folder=args.folder, confirm=args.confirm_manifest)
+            print(json.dumps({"ok": True, "data": receipt}, ensure_ascii=False))
+            return 0
+        if (args.project_id or args.file or args.folder or args.confirm_manifest is not None
+                or args.artifact_id is not None or args.expected_revision is not None):
+            parser.error("File capture arguments are accepted only for the local capture command")
         if args.command == "call":
             if not args.tool:
                 parser.error("call requires a tool name")

@@ -4,6 +4,8 @@
 # file, You can obtain one at https://mozilla.org/MPL/2.0/.
 name: Community checks
 on:
+  pull_request:
+    branches: [main]
   push:
     branches: [main]
 permissions:
@@ -29,3 +31,4 @@ jobs:
         # Test SQLite and previews on the data volume. /tmp is a 64 MiB scratch disk.
         run: |
           docker compose run --rm -T -e TMPDIR=/data -v "$PWD/test_community.py:/app/test_community.py:ro" --entrypoint python local test_community.py
+          docker compose run --rm -T -e TMPDIR=/data -v "$PWD/tests:/app/tests:ro" --entrypoint python local -m unittest discover -s tests -p 'test_*116.py' -v

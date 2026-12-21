@@ -138,11 +138,24 @@ def dispatch(db_path: Path, principal: Principal, tool: str, arguments: dict):
     store = BrainStore(db_path, principal.tenant_id,
                        validate_workspace=tool not in BOUNDED_WORKSPACE_READS)
     try:
-        result=getattr(store, method_name)(**arguments)
-        if tool=="get_design_context" and arguments.get("project_id") and "design:memory" in principal.scopes:
-            from .studio.library import context
-            extra=context(db_path,principal.tenant_id,arguments["project_id"])
-            if extra:result["studio"]=extra
+        if tool != "get_design_context" or not arguments.get("project_id") or "design:memory" not in principal.scopes:
+            return getattr(store, method_name)(**arguments)
+
+        from .continuity import decision_evidence, handoff, visible_item
+        from .lineage import _provenance__snapshot
+        from .studio.library import context
+
+        # Read the chosen version and cited decision from one design database snapshot.
+        # Studio's separate review store cannot change that choice or grant permission.
+        with _provenance__snapshot(store):
+            result = store.get_context(**arguments)
+            evidence = decision_evidence(store, result)
+        project_id = arguments["project_id"]
+        extra = context(db_path, principal.tenant_id, project_id,
+                        lambda item: visible_item(store, project_id, item))
+        if extra:
+            result["studio"] = extra
+        result["continuity"] = handoff(result, evidence=evidence)
         return result
     finally:
         store.close()

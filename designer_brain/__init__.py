@@ -4,7 +4,7 @@
 # file, You can obtain one at https://mozilla.org/MPL/2.0/.
 """Tenant-isolated Designer Brain product domain."""
 
-__version__ = "0.7.115rc2"
+__version__ = "0.7.116.dev1"
 
 from .store import BrainStore, BrainStoreError
 

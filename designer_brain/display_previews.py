@@ -141,24 +141,30 @@ def measure_admitted_display_image(source):
         if set(result)!={'original_sha256','preview','raster_dimensions'}:raise ValueError
         if type(result['original_sha256']) is not str or re.fullmatch(r'[a-f0-9]{64}',result['original_sha256']) is None:raise ValueError
         validate_measurement(result['raster_dimensions'],result['original_sha256'])
-        raw,_,_,_=validate_preview(result['preview'],MAX_HOST_PREVIEW_BYTES)
-        from PIL import Image
-        with Image.open(io.BytesIO(raw),formats=['PNG','JPEG']) as image:
-            image.load();alpha='A' in image.getbands() or 'transparency' in image.info
-            image=image.convert('RGBA' if alpha else 'RGB');image.thumbnail((1600,1600),Image.Resampling.LANCZOS)
-            clean=Image.new('RGBA' if alpha else 'RGB',image.size);clean.paste(image)
-            for _ in range(8):
-                out=io.BytesIO();clean.save(out,format='PNG' if alpha else 'JPEG',**({'optimize':True} if alpha else {'quality':82,'optimize':True}))
-                pixels=out.getvalue()
-                if len(pixels)<=MAX_PREVIEW_BYTES:
-                    preview={'sha256':hashlib.sha256(pixels).hexdigest(),'derived':True,
-                        'data_url':'data:'+('image/png' if alpha else 'image/jpeg')+';base64,'+base64.b64encode(pixels).decode('ascii')}
-                    validate_preview(preview);return {'original_sha256':result['original_sha256'],'preview':preview,'raster_dimensions':result['raster_dimensions']}
-                clean.thumbnail((max(1,int(clean.width*.75)),max(1,int(clean.height*.75))),Image.Resampling.LANCZOS)
-        raise HostFileError('host_file_too_large','A bounded display preview could not be prepared')
+        return bounded_display_image(result,MAX_HOST_PREVIEW_BYTES)
     except HostFileError:raise
     except Exception:
         raise HostFileError('host_file_unavailable','Display preview could not be prepared safely') from None
+
+
+def bounded_display_image(result, maximum):
+    """Scale an already validated raster to the permanent display allowance."""
+    from .host_files import HostFileError
+    raw,_,_,_=validate_preview(result['preview'],maximum)
+    from PIL import Image
+    with Image.open(io.BytesIO(raw),formats=['PNG','JPEG']) as image:
+        image.load();alpha='A' in image.getbands() or 'transparency' in image.info
+        image=image.convert('RGBA' if alpha else 'RGB');image.thumbnail((1600,1600),Image.Resampling.LANCZOS)
+        clean=Image.new('RGBA' if alpha else 'RGB',image.size);clean.paste(image)
+        for _ in range(8):
+            out=io.BytesIO();clean.save(out,format='PNG' if alpha else 'JPEG',**({'optimize':True} if alpha else {'quality':82,'optimize':True}))
+            pixels=out.getvalue()
+            if len(pixels)<=MAX_PREVIEW_BYTES:
+                preview={'sha256':hashlib.sha256(pixels).hexdigest(),'derived':True,
+                    'data_url':'data:'+('image/png' if alpha else 'image/jpeg')+';base64,'+base64.b64encode(pixels).decode('ascii')}
+                validate_preview(preview);return {'original_sha256':result['original_sha256'],'preview':preview,'raster_dimensions':result['raster_dimensions']}
+            clean.thumbnail((max(1,int(clean.width*.75)),max(1,int(clean.height*.75))),Image.Resampling.LANCZOS)
+    raise HostFileError('host_file_too_large','A bounded display preview could not be prepared')
 
 
 def prepare_display_preview(source):

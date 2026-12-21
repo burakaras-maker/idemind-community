@@ -1145,12 +1145,12 @@ class BrainStore(ArtifactPanelStateMixin, PresentationDisplayMixin, DocumentDisp
         return result
 
     @_read_snapshot
-    def list_projects(self, brand_id, limit=LIST_LIMIT, offset=0):
+    def list_projects(self, brand_id, limit=LIST_LIMIT, offset=0, query=""):
+        from .continuity import projects
         limit, offset = _page(limit, offset)
         self._brand(brand_id)
         return [{**self._project_dict(row), "organization": self._project_organization_summary(row["id"])}
-                for row in self._db.execute("SELECT * FROM brain_projects WHERE tenant_id=? AND brand_id=? ORDER BY updated_at DESC,id LIMIT ? OFFSET ?",
-                                           (self._tenant_id, brand_id, limit, offset))]
+                for row in projects(self, brand_id, limit, offset, query)]
 
     def get_process_metrics(self, *, days=14, timezone_name="UTC"):
         from .process_metrics import get_process_metrics
