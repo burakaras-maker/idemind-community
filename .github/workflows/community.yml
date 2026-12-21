@@ -7,7 +7,7 @@ on:
   pull_request:
     branches: [main]
   push:
-    branches: [main]
+    branches: [main, checks/community-116]
 permissions:
   contents: read
 jobs:
